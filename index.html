@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0D6E52">
+<meta name="description" content="سهل — استوديو احترافي لتجهيز المستمسكات والبطاقات للطباعة على A4: قص منظور تلقائي ويدوي، استيراد صور وPDF، تصفية ذكية، علامة مائية، ترتيب الوجه والظهر، وتصدير PDF وWord وPNG.">
+<title>سهل | استوديو تجهيز المستمسكات للطباعة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230D6E52'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Tahoma' font-weight='700' fill='white' text-anchor='middle'%3E%D8%B3%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/styles.css">
+<script id="cvLibrary" async src="https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js" onerror="this.dataset.failed='1'"></script>
+</head>
+<body>
+
+<header class="site-header">
+ <div class="header-inner">
+  <div class="brand">
+   <span class="brand-mark" aria-hidden="true">س</span>
+   <span class="brand-text">
+    <strong>سهل <span class="pro-tag">PRO</span></strong>
+    <small>استوديو تجهيز المستمسكات للطباعة</small>
+   </span>
+  </div>
+
+  <div class="header-actions">
+   <span id="engineBadge" class="status-pill" title="حالة محرك اكتشاف البطاقات">
+    <span class="dot"></span>
+    <span id="engineBadgeText">جارٍ تهيئة المحرك…</span>
+   </span>
+   <div id="historyControls" class="history-group hidden">
+    <button id="undoBtn" class="icon-btn" type="button" title="تراجع (Ctrl+Z)" aria-label="تراجع" disabled><span data-icon="undo"></span></button>
+    <button id="redoBtn" class="icon-btn" type="button" title="إعادة (Ctrl+Y)" aria-label="إعادة" disabled><span data-icon="redo"></span></button>
+   </div>
+   <button id="themeBtn" class="icon-btn" type="button" title="تبديل المظهر النهاري / الليلي" aria-label="تبديل المظهر"><span data-icon="moon"></span></button>
+   <button id="helpBtn" class="icon-btn" type="button" title="دليل الاستخدام والاختصارات" aria-label="دليل الاستخدام"><span data-icon="help"></span></button>
+   <button id="exitBtn" class="btn ghost sm hidden" type="button"><span data-icon="trash" data-size="15"></span><span>مسح والبدء من جديد</span></button>
+  </div>
+ </div>
+</header>
+
+<main class="shell">
+
+ <!-- الحالة الفارغة / شاشة البداية -->
+ <section id="emptyState" class="empty-wrap">
+  <div class="empty-card panel">
+   <div class="empty-art" aria-hidden="true">
+    <svg width="168" height="120" viewBox="0 0 168 120" fill="none">
+     <rect x="40" y="20" width="92" height="58" rx="9" fill="#E7F2EC" stroke="#0D6E52" stroke-width="2" transform="rotate(-7 86 49)"/>
+     <rect x="48" y="38" width="96" height="60" rx="9" fill="#fff" stroke="#0D6E52" stroke-width="2"/>
+     <rect x="59" y="51" width="23" height="23" rx="5" fill="#D8EBE1"/>
+     <rect x="88" y="53" width="43" height="5" rx="2.5" fill="#C9DED4"/>
+     <rect x="88" y="63" width="31" height="5" rx="2.5" fill="#DCEBE3"/>
+     <rect x="88" y="73" width="39" height="5" rx="2.5" fill="#DCEBE3"/>
+     <path d="M12 22v-9a4 4 0 0 1 4-4h9" stroke="#0D6E52" stroke-width="2.5" stroke-linecap="round"/>
+     <path d="M143 9h9a4 4 0 0 1 4 4v9" stroke="#0D6E52" stroke-width="2.5" stroke-linecap="round"/>
+     <path d="M156 98v9a4 4 0 0 1-4 4h-9" stroke="#0D6E52" stroke-width="2.5" stroke-linecap="round"/>
+     <path d="M25 111h-9a4 4 0 0 1-4-4v-9" stroke="#0D6E52" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+   </div>
+   <h1>جهّز مستمسكاتك للطباعة بدقة احترافية</h1>
+   <p>ارفع صوراً أو ملفات PDF كما هي — حتى لو كان الوجه والظهر في لقطة واحدة. يقصّها النظام تلقائياً، يصفّي الخلفية، ويرتبها على ورق A4 جاهزة للطباعة أو التصدير.</p>
+
+   <label class="upload-zone" id="dropZone">
+    <span class="upload-ico" data-icon="upload" data-size="28"></span>
+    <b>اسحب الصور أو ملفات PDF إلى هنا، أو اضغط للاختيار</b>
+    <small>يدعم JPG · PNG · WEBP · PDF — ويمكنك اللصق بـ <kbd>Ctrl+V</kbd>. ارفع الوجه والظهر معاً أو بالتتابع؛ بعد الصورة الأولى ستظهر خانة انتظار الجهة الأخرى.</small>
+    <input id="fileInput" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
+   </label>
+
+   <div class="empty-quick-actions">
+    <label class="btn soft sm">
+     <span data-icon="camera" data-size="16"></span>
+     <span>التقاط بالكاميرا</span>
+     <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+    </label>
+    <button id="demoBtn" class="btn ghost sm" type="button">
+     <span data-icon="sparkles" data-size="16"></span>
+     <span>تجربة بمثال افتراضي</span>
+    </button>
+    <label class="btn ghost sm">
+     <span data-icon="folder" data-size="16"></span>
+     <span>استيراد مشروع (.sahl)</span>
+     <input id="importProjectInput" type="file" accept=".sahl,.json,application/json" hidden>
+    </label>
+   </div>
+
+   <ul class="feature-row">
+    <li><span data-icon="scan" data-size="16"></span>قصّ منظور تلقائي + عدسة مكبّرة</li>
+    <li><span data-icon="layers" data-size="16"></span>فرز ذكي وتقسيم فوري للوجه والظهر</li>
+    <li><span data-icon="sliders" data-size="16"></span>ترميم وإزالة الظلال + تحسين فردي</li>
+    <li><span data-icon="shield" data-size="16"></span>علامة مائية لحماية المستمسكات</li>
+    <li><span data-icon="print" data-size="16"></span>4 أنماط A4 وورقة معايرة دقيقة</li>
+    <li><span data-icon="lock" data-size="16"></span>معالجة محلية 100% في متصفحك</li>
+   </ul>
+  </div>
+ </section>
+
+ <!-- مساحة عمل الاستوديو -->
+ <section id="workspace" class="work hidden">
+  <div class="work-head">
+   <div class="work-head-info">
+    <div class="work-title-row">
+     <h1>مساحة العمل</h1>
+     <input id="projectNameInput" class="project-name-input" type="text" maxlength="80" placeholder="اسم الملف / المشروع (اختياري)" aria-label="اسم المشروع للتصدير">
+     <span id="summaryPill" class="summary-pill"></span>
+    </div>
+    <p>اسحب البطاقة لتبديل مكانها، أو اسحب السطر لإعادة الترتيب، أو الصق صورة بـ <kbd>Ctrl+V</kbd>.</p>
+   </div>
+   <div class="work-head-actions">
+    <label class="btn primary">
+     <span data-icon="plus"></span>
+     <span>أضف صوراً أو PDF</span>
+     <input id="moreFiles" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
+    </label>
+    <label class="btn soft" title="التقاط بالكاميرا">
+     <span data-icon="camera"></span>
+     <span class="hide-xs">كاميرا</span>
+     <input id="moreCamera" type="file" accept="image/*" capture="environment" hidden>
+    </label>
+    <button id="addRowTop" class="btn ghost" type="button" title="إضافة سطر فارغ">
+     <span data-icon="grid" data-size="16"></span>
+     <span class="hide-xs">سطر فارغ</span>
+    </button>
+    <button id="swapAllBtn" class="btn ghost sm" type="button" title="تبديل الوجه والظهر لجميع الأسطر">
+     <span data-icon="swap" data-size="15"></span>
+     <span class="hide-xs">عكس الكل</span>
+    </button>
+    <button id="cleanEmptyBtn" class="btn ghost sm" type="button" title="حذف الأسطر الفارغة">
+     <span data-icon="trash" data-size="15"></span>
+     <span class="hide-xs">تنظيف الفارغ</span>
+    </button>
+   </div>
+  </div>
+
+  <div class="work-grid">
+   <!-- العمود الرئيسي: البطاقات -->
+   <div class="workspace-main">
+    <div id="warning" class="banner warn hidden">
+     <span data-icon="alert" data-size="18"></span>
+     <div id="warningText" class="banner-body"></div>
+    </div>
+
+    <div id="rows" class="rows"></div>
+
+    <button id="addRow" class="add-row" type="button"><span data-icon="plus"></span>أضف سطراً جديداً</button>
+   </div>
+
+   <!-- اللوحة الجانبية الثابتة: المعاينة + الإعدادات المبوبة + التصدير الفوري -->
+   <aside class="studio-sidebar">
+
+    <!-- المعاينة الحية A4 -->
+    <section class="panel preview-panel">
+     <div class="preview-head">
+      <h2><span data-icon="image"></span>معاينة ورق A4</h2>
+      <div class="preview-head-right">
+       <span id="pageCount" class="count">0 صفحات</span>
+      </div>
+     </div>
+     <div id="preview" class="preview-scroll"></div>
+     <p class="preview-note">
+      اضغط على أي صفحة لتكبيرها. عند الطباعة اختر المقياس <b>100%</b>، وللوجهين: <b>القلب على الحافة الطويلة</b>.
+     </p>
+    </section>
+
+    <!-- إعدادات منظمة بتبويبات + أزرار التصدير -->
+    <section class="panel settings">
+     <div class="tabs-bar" role="tablist" aria-label="أقسام الإعدادات">
+      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="layout">
+       <span data-icon="layers" data-size="15"></span>
+       <span>التخطيط</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="enhance">
+       <span data-icon="sparkles" data-size="15"></span>
+       <span>التحسين والحماية</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="calibrate">
+       <span data-icon="sliders" data-size="15"></span>
+       <span>المعايرة والملف</span>
+      </button>
+     </div>
+
+     <!-- تبويب 1: التخطيط -->
+     <div class="tab-pane active" data-pane="layout">
+      <div class="mode-grid-2x2" role="group" aria-label="نمط الطباعة">
+       <button id="modeSingle" class="seg-btn" type="button">
+        <svg class="mode-diagram" width="48" height="32" viewBox="0 0 48 32" fill="none" aria-hidden="true">
+         <rect x="2" y="2" width="20" height="28" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/>
+         <rect x="4.5" y="6" width="6.5" height="5" rx="1" fill="currentColor" opacity=".88"/>
+         <rect x="13" y="6" width="6.5" height="5" rx="1" fill="currentColor" opacity=".4"/>
+         <rect x="4.5" y="14" width="6.5" height="5" rx="1" fill="currentColor" opacity=".88"/>
+         <rect x="13" y="14" width="6.5" height="5" rx="1" fill="currentColor" opacity=".4"/>
+        </svg>
+        <strong>وجه واحد (وجه بجانب ظهر)</strong>
+        <small>حتى 4 مستمسكات بالورقة</small>
+       </button>
+
+       <button id="modePack" class="seg-btn" type="button">
+        <svg class="mode-diagram" width="48" height="32" viewBox="0 0 48 32" fill="none" aria-hidden="true">
+         <rect x="2" y="2" width="20" height="28" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/>
+         <rect x="4.5" y="5" width="6.5" height="4.5" rx="1" fill="currentColor" opacity=".8"/>
+         <rect x="13" y="5" width="6.5" height="4.5" rx="1" fill="currentColor" opacity=".8"/>
+         <rect x="4.5" y="11" width="6.5" height="4.5" rx="1" fill="currentColor" opacity=".8"/>
+         <rect x="13" y="11" width="6.5" height="4.5" rx="1" fill="currentColor" opacity=".8"/>
+         <rect x="4.5" y="17" width="6.5" height="4.5" rx="1" fill="currentColor" opacity=".8"/>
+         <rect x="13" y="17" width="6.5" height="4.5" rx="1" fill="currentColor" opacity=".8"/>
+        </svg>
+        <strong>وجه واحد (شبكة مضغوطة)</strong>
+        <small>حتى 8 بطاقات بالورقة</small>
+       </button>
+
+       <button id="modeDuplex1" class="seg-btn active" type="button">
+        <svg class="mode-diagram" width="48" height="32" viewBox="0 0 48 32" fill="none" aria-hidden="true">
+         <rect x="2" y="2" width="19" height="28" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/>
+         <rect x="7" y="6" width="9" height="5" rx="1" fill="currentColor" opacity=".88"/>
+         <rect x="7" y="14" width="9" height="5" rx="1" fill="currentColor" opacity=".88"/>
+         <rect x="26" y="2" width="19" height="28" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/>
+         <rect x="31" y="6" width="9" height="5" rx="1" fill="currentColor" opacity=".4"/>
+         <rect x="31" y="14" width="9" height="5" rx="1" fill="currentColor" opacity=".4"/>
+        </svg>
+        <strong>وجهين (عمود وسطي)</strong>
+        <small>حتى 4 بطاقات · محاذاة مركزية</small>
+       </button>
+
+       <button id="modeDuplex2" class="seg-btn" type="button">
+        <svg class="mode-diagram" width="48" height="32" viewBox="0 0 48 32" fill="none" aria-hidden="true">
+         <rect x="2" y="2" width="19" height="28" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/>
+         <rect x="4" y="6" width="6.5" height="5" rx="1" fill="currentColor" opacity=".88"/>
+         <rect x="12.5" y="6" width="6.5" height="5" rx="1" fill="currentColor" opacity=".88"/>
+         <rect x="26" y="2" width="19" height="28" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/>
+         <rect x="28" y="6" width="6.5" height="5" rx="1" fill="currentColor" opacity=".4"/>
+         <rect x="36.5" y="6" width="6.5" height="5" rx="1" fill="currentColor" opacity=".4"/>
+        </svg>
+        <strong>وجهين (عمودان متجاوران)</strong>
+        <small>حتى 8 بطاقات · عكس تلقائي</small>
+       </button>
+      </div>
+      <p class="hint" id="modeHint"></p>
+
+      <div id="duplexFlipRow" class="flip-row">
+       <span>اتجاه قلب الورقة (للوجهين):</span>
+       <div class="dpi-pills" role="group" aria-label="اتجاه قلب الورقة">
+        <button class="dpi-btn active" type="button" data-flip="long">حافة طويلة</button>
+        <button class="dpi-btn" type="button" data-flip="short">حافة قصيرة</button>
+       </div>
+      </div>
+
+      <div class="compact-toggles">
+       <label class="mini-check">
+        <input id="cutMarks" type="checkbox">
+        <span>علامات قص خارجية</span>
+       </label>
+       <label class="mini-check">
+        <input id="cardBorder" type="checkbox">
+        <span>إطار خفيف</span>
+       </label>
+       <label class="mini-check">
+        <input id="showLabels" type="checkbox">
+        <span>طباعة الاسم</span>
+       </label>
+       <label class="mini-check">
+        <input id="roundedCorners" type="checkbox">
+        <span>زوايا دائرية</span>
+       </label>
+       <label class="mini-check" title="ملء كامل مساحة البطاقة بدلاً من إظهار هوامش بيضاء عند اختلاف النسب">
+        <input id="cardFitCover" type="checkbox">
+        <span>ملء الإطار</span>
+       </label>
+      </div>
+     </div>
+
+     <!-- تبويب 2: التحسين والحماية -->
+     <div class="tab-pane" data-pane="enhance">
+      <div class="field-label-row">
+       <span class="field-label">فلتر معالجة الصورة (عام)</span>
+       <button id="resetAdjustBtn" class="link-sm hidden" type="button">استعادة الافتراضي</button>
+      </div>
+      <div class="filter-chips" role="group" aria-label="وضع تحسين الصورة">
+       <button class="chip-btn active" data-filter="none" type="button">أصلي</button>
+       <button class="chip-btn" data-filter="auto" type="button">تحسين ذكي</button>
+       <button class="chip-btn" data-filter="scan" type="button">مسح ناصع</button>
+       <button class="chip-btn" data-filter="restore" type="button">ترميم متقدم</button>
+       <button class="chip-btn" data-filter="vivid" type="button">ألوان واضحة</button>
+       <button class="chip-btn" data-filter="bw" type="button">أبيض وأسود</button>
+      </div>
+      <p class="restore-hint">تتحدث المعاينة فورياً أثناء السحب. يمكنك أيضاً تخصيص فلتر مستقل لأي بطاقة من زر العصا السحرية على البطاقة.</p>
+      <div class="sliders-box" id="slidersBox">
+       <label class="slider-row">
+        <span>السطوع</span>
+        <input id="adjBrightness" type="range" min="-35" max="45" value="0">
+        <output id="adjBrightnessVal">0</output>
+       </label>
+       <label class="slider-row">
+        <span>التباين</span>
+        <input id="adjContrast" type="range" min="-25" max="55" value="0">
+        <output id="adjContrastVal">0</output>
+       </label>
+       <label class="slider-row">
+        <span>الحدة والوضوح</span>
+        <input id="adjSharpness" type="range" min="0" max="100" value="0">
+        <output id="adjSharpnessVal">0</output>
+       </label>
+      </div>
+
+      <div class="watermark-section">
+       <label class="mini-check wm-toggle-row">
+        <input id="watermarkToggle" type="checkbox">
+        <span>علامة مائية لحماية المستمسك (اختياري)</span>
+       </label>
+       <div id="watermarkBox" class="watermark-box hidden">
+        <input id="watermarkText" class="row-label-input" type="text" maxlength="60" placeholder="نص العلامة المائية" aria-label="نص العلامة المائية">
+        <div class="wm-presets">
+         <button class="chip-btn sm" type="button" data-wm-preset="نسخة للمراجعة فقط">للمراجعة فقط</button>
+         <button class="chip-btn sm" type="button" data-wm-preset="صورة طبق الأصل">طبق الأصل</button>
+         <button class="chip-btn sm" type="button" data-wm-preset="للاستخدام الرسمي فقط">للاستخدام الرسمي</button>
+        </div>
+        <label class="slider-row">
+         <span>الشفافية</span>
+         <input id="watermarkOpacity" type="range" min="0.06" max="0.42" step="0.02" value="0.18">
+         <output id="watermarkOpacityVal">18%</output>
+        </label>
+       </div>
+      </div>
+     </div>
+
+     <!-- تبويب 3: المعايرة والملف -->
+     <div class="tab-pane" data-pane="calibrate">
+      <div class="calibration-box" id="calibrationBox">
+       <div class="calib-head">
+        <span>إزاحة صفحة الظهر (للطباعة على الوجهين)</span>
+        <button id="resetCalibBtn" class="link-sm" type="button">تصفير</button>
+       </div>
+       <div class="calib-grid">
+        <label class="slider-row">
+         <span>أفقي (X):</span>
+         <input id="offsetX" type="range" min="-8" max="8" step="0.5" value="0">
+         <output id="offsetXVal">0 مم</output>
+        </label>
+        <label class="slider-row">
+         <span>عمودي (Y):</span>
+         <input id="offsetY" type="range" min="-8" max="8" step="0.5" value="0">
+         <output id="offsetYVal">0 مم</output>
+        </label>
+       </div>
+       <button id="calibTestBtn" class="btn soft sm calib-test-btn" type="button">
+        <span data-icon="target" data-size="15"></span>
+        <span>طباعة ورقة اختبار المعايرة</span>
+       </button>
+      </div>
+
+      <div class="dpi-row">
+       <span>دقة التصدير (PDF / PNG):</span>
+       <div class="dpi-pills" role="group" aria-label="دقة التصدير">
+        <button class="dpi-btn active" type="button" data-dpi="200">قياسي (200 DPI)</button>
+        <button class="dpi-btn" type="button" data-dpi="300">فائق (300 DPI)</button>
+       </div>
+      </div>
+
+      <div class="project-actions-row">
+       <button id="exportProjectBtn" class="btn ghost sm" type="button"><span data-icon="download" data-size="15"></span>حفظ مشروع (.sahl)</button>
+       <label class="btn ghost sm">
+        <span data-icon="folder" data-size="15"></span>
+        <span>فتح مشروع</span>
+        <input id="importProjectSide" type="file" accept=".sahl,.json,application/json" hidden>
+       </label>
+      </div>
+     </div>
+
+     <!-- شريط التصدير الدائم -->
+     <div class="export">
+      <button id="preflightBtn" class="btn ghost preflight-button" type="button"><span data-icon="scan" data-size="16"></span>فحص جاهزية الطباعة</button>
+      <button id="printBtn" class="btn primary big" type="button"><span data-icon="print"></span>طباعة فورية (Ctrl+P)</button>
+      <div class="export-row">
+       <button id="pdfBtn" class="btn soft" type="button"><span data-icon="download" data-size="16"></span>PDF</button>
+       <button id="wordBtn" class="btn ghost" type="button"><span data-icon="file" data-size="16"></span>Word</button>
+       <button id="pngBtn" class="btn ghost" type="button"><span data-icon="image" data-size="16"></span>صور PNG</button>
+      </div>
+      <p class="hint">صور PNG تُحفظ دون علامات قص أو إطار أو علامة مائية.</p>
+     </div>
+
+     <div class="panel-foot">
+      <span id="saveStatus" class="save-status">محفوظ تلقائياً على هذا الجهاز</span>
+      <button id="reset" class="link" type="button">حذف الكل</button>
+     </div>
+    </section>
+
+   </aside>
+  </div>
+ </section>
+
+</main>
+
+<!-- شاشة إفلات الملفات العالمية -->
+<div id="globalDropOverlay" class="global-drop hidden" aria-hidden="true">
+ <div class="global-drop-box">
+  <span data-icon="upload" data-size="40"></span>
+  <strong>أفلت الصور أو ملفات PDF هنا</strong>
+  <small>سيتم قص البطاقات تلقائياً وإضافتها لمساحة العمل</small>
+ </div>
+</div>
+
+<!-- شاشة التحميل -->
+<div id="busy" class="busy hidden" role="alert" aria-busy="true">
+ <div class="busy-card">
+  <span class="spinner"></span>
+  <div class="busy-text-wrap">
+   <span id="busyText"></span>
+   <small id="busySub" class="busy-sub"></small>
+  </div>
+ </div>
+</div>
+
+<!-- حاوية الطباعة -->
+<div id="printRoot" style="display:none"></div>
+
+<!-- نافذة القص المنظوري الاحترافي -->
+<div id="cropModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+ <div class="modal-panel modal-crop">
+  <div class="modal-head">
+   <div>
+    <h2 id="cropTitle">قص وتعديل منظور البطاقة</h2>
+    <p class="modal-sub">اسحب الزوايا الأربع أو استخدم الأسهم للتحريك الدقيق (Shift لمسافة أكبر) — وتنتقل العدسة تلقائياً لتجنب تغطية الزاوية.</p>
+   </div>
+   <button id="closeCrop" class="icon-btn" type="button" aria-label="إغلاق"><span data-icon="x"></span></button>
+  </div>
+
+  <div class="crop-stage" id="cropStage">
+   <canvas id="cropCanvas"></canvas>
+   <div id="cropLoupe" class="crop-loupe hidden" aria-hidden="true">
+    <canvas id="loupeCanvas" width="136" height="136"></canvas>
+    <span class="loupe-crosshair"></span>
+   </div>
+  </div>
+  <div id="cropMeta" class="crop-meta"></div>
+
+  <div class="crop-controls-bar">
+   <div class="crop-btn-group">
+    <button id="cropRotLeft" class="btn ghost sm" type="button"><span data-icon="rotL" data-size="16"></span>يسار</button>
+    <button id="cropRotate" class="btn ghost sm" type="button"><span data-icon="rotR" data-size="16"></span>يمين</button>
+    <button id="cropResetFull" class="btn ghost sm" type="button">كامل الصورة</button>
+    <button id="cropAuto" class="btn soft sm" type="button"><span data-icon="scan" data-size="16"></span>اكتشاف تلقائي</button>
+   </div>
+
+   <div class="crop-fine-rotate">
+    <label for="cropFineAngle">ميلان دقيق:</label>
+    <input id="cropFineAngle" type="range" min="-15" max="15" step="0.5" value="0">
+    <span id="cropFineAngleVal">0°</span>
+   </div>
+
+   <button id="cropApply" class="btn primary" type="button"><span data-icon="check"></span>اعتماد القص</button>
+  </div>
+  <p id="cvStatus" class="crop-status" aria-live="polite"></p>
+ </div>
+</div>
+
+<!-- نافذة التحسين الفردي للبطاقة -->
+<div id="cardAdjustModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cardAdjustTitle">
+ <div class="modal-panel modal-sm">
+  <div class="modal-head">
+   <h2 id="cardAdjustTitle">تحسين مخصص للبطاقة</h2>
+   <button id="closeCardAdjust" class="icon-btn" type="button" aria-label="إغلاق"><span data-icon="x"></span></button>
+  </div>
+  <label class="mini-check wm-toggle-row">
+   <input id="cardAdjustEnable" type="checkbox">
+   <span>تفعيل إعدادات مستقلة لهذه البطاقة</span>
+  </label>
+  <div class="filter-chips" style="margin-top:10px" role="group" aria-label="فلتر فردي">
+   <button class="chip-btn" data-card-filter="none" type="button">أصلي</button>
+   <button class="chip-btn" data-card-filter="auto" type="button">تحسين ذكي</button>
+   <button class="chip-btn" data-card-filter="scan" type="button">مسح ناصع</button>
+   <button class="chip-btn" data-card-filter="restore" type="button">ترميم</button>
+   <button class="chip-btn" data-card-filter="vivid" type="button">ألوان واضحة</button>
+   <button class="chip-btn" data-card-filter="bw" type="button">أبيض وأسود</button>
+  </div>
+  <div class="sliders-box" style="margin-bottom:14px">
+   <label class="slider-row">
+    <span>السطوع</span>
+    <input id="cardAdjustBrightness" type="range" min="-35" max="45" value="0">
+    <output id="cardAdjustBrightnessVal">0</output>
+   </label>
+   <label class="slider-row">
+    <span>التباين</span>
+    <input id="cardAdjustContrast" type="range" min="-25" max="55" value="0">
+    <output id="cardAdjustContrastVal">0</output>
+   </label>
+   <label class="slider-row">
+    <span>الحدة</span>
+    <input id="cardAdjustSharpness" type="range" min="0" max="100" value="0">
+    <output id="cardAdjustSharpnessVal">0</output>
+   </label>
+  </div>
+  <div class="confirm-actions">
+   <button id="cardAdjustReset" class="btn ghost sm" type="button">العودة للإعداد العام</button>
+   <button id="cardAdjustSave" class="btn primary sm" type="button">حفظ التخصيص</button>
+  </div>
+ </div>
+</div>
+
+<!-- نافذة تكبير معاينة الورقة مع التنقل والتكبير والشبكة -->
+<div id="pageZoomModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="zoomModalTitle">
+ <div class="modal-panel modal-zoom">
+  <div class="modal-head">
+   <h2 id="zoomModalTitle">معاينة الورقة</h2>
+   <div class="zoom-nav-actions">
+    <button id="zoomGridBtn" class="icon-btn" type="button" title="إظهار / إخفاء شبكة المحاذاة" aria-label="شبكة المحاذاة"><span data-icon="grid"></span></button>
+    <button id="zoomOutBtn" class="icon-btn" type="button" title="تصغير" aria-label="تصغير"><span data-icon="zoomOut"></span></button>
+    <button id="zoomFitBtn" class="btn ghost sm" type="button" title="ملاءمة للشاشة">ملاءمة</button>
+    <button id="zoomInBtn" class="icon-btn" type="button" title="تكبير" aria-label="تكبير"><span data-icon="zoomIn"></span></button>
+    <button id="zoomPrevBtn" class="icon-btn" type="button" title="الصفحة السابقة (سهم يمين)" aria-label="الصفحة السابقة"><span data-icon="chevronRight"></span></button>
+    <button id="zoomNextBtn" class="icon-btn" type="button" title="الصفحة التالية (سهم يسار)" aria-label="الصفحة التالية"><span data-icon="chevronLeft"></span></button>
+    <button id="closeZoom" class="icon-btn" type="button" aria-label="إغلاق"><span data-icon="x"></span></button>
+   </div>
+  </div>
+  <div id="zoomStage" class="zoom-stage"></div>
+ </div>
+</div>
+
+<!-- نافذة التأكيد المخصصة -->
+<div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+ <div class="modal-panel modal-sm">
+  <div class="modal-head">
+   <h2 id="confirmTitle">تأكيد الإجراء</h2>
+   <button id="confirmClose" class="icon-btn" type="button" aria-label="إغلاق"><span data-icon="x"></span></button>
+  </div>
+  <p id="confirmBody" class="confirm-body"></p>
+  <div class="confirm-actions">
+   <button id="confirmCancel" class="btn ghost" type="button">إلغاء</button>
+   <button id="confirmOk" class="btn danger-solid" type="button">تأكيد</button>
+  </div>
+ </div>
+</div>
+
+<!-- نافذة المساعدة والاختصارات -->
+<div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+ <div class="modal-panel modal-md">
+  <div class="modal-head">
+   <h2 id="helpTitle">دليل الاستخدام السريع والاختصارات</h2>
+   <button id="closeHelp" class="icon-btn" type="button" aria-label="إغلاق"><span data-icon="x"></span></button>
+  </div>
+  <div class="help-content">
+   <div class="help-grid">
+    <div class="help-card">
+     <h3>1. الصور وملفات PDF والتقسيم</h3>
+     <p>ارفع صوراً أو ملفات PDF مباشرة، أو الصق من الحافظة. إذا كانت صورة واحدة تحوي الوجه والظهر معاً ولم ينفصلا، استخدم زر <b>التقسيم</b> على البطاقة.</p>
+    </div>
+    <div class="help-card">
+     <h3>2. قص يدوي بالعدسة الذكية</h3>
+     <p>اضبط زوايا البطاقة يدوياً عبر أيقونة القص مع عدسة تكبير تبتعد تلقائياً عن المؤشر ومؤشر دقة فوري.</p>
+    </div>
+    <div class="help-card">
+     <h3>3. تحسين فردي وعلامة مائية</h3>
+     <p>استخدم الفلاتر العامة أو زر العصا السحرية على أي بطاقة لتعديلها بشكل مستقل، ويمكنك إضافة علامة مائية لحماية المستمسك.</p>
+    </div>
+    <div class="help-card">
+     <h3>4. المعايرة والتصدير والطباعة</h3>
+     <p>اطبع ورقة اختبار المعايرة لضبط إزاحة الظهر بالمليمتر، اختر من 9 مقاسات (بما فيها الجواز والمقاس المخصص)، وصدّر PDF أو Word أو PNG.</p>
+    </div>
+   </div>
+   <div class="shortcuts-box">
+    <h3>اختصارات لوحة المفاتيح</h3>
+    <ul>
+     <li><kbd>Ctrl + V</kbd> لصق صورة من الحافظة</li>
+     <li><kbd>Ctrl + Z</kbd> / <kbd>Ctrl + Y</kbd> تراجع وإعادة</li>
+     <li><kbd>Ctrl + P</kbd> طباعة مباشرة</li>
+     <li><kbd>← / →</kbd> تنقل بالصفحات أو تحريك زاوية القص</li>
+     <li><kbd>Esc</kbd> إغلاق النوافذ المفتوحة</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<dialog id="preflightDialog" class="preflight-dialog" aria-labelledby="preflightTitle">
+ <div class="modal-head">
+  <div>
+   <h2 id="preflightTitle">فحص جاهزية الطباعة</h2>
+   <p id="preflightSummary" class="modal-sub" aria-live="polite"></p>
+  </div>
+  <button id="closePreflight" class="icon-btn" type="button" aria-label="إغلاق"><span data-icon="x"></span></button>
+ </div>
+ <div id="preflightIssues" class="preflight-issues"></div>
+ <p class="preflight-tip">للحفاظ على الأبعاد، اطبع بمقياس 100% وأوقف خيار الملاءمة للصفحة. للطباعة على الوجهين اختر القلب على الحافة الطويلة (أو القصيرة حسب اختيارك).</p>
+ <div class="confirm-actions">
+  <button id="cancelPreflight" class="btn ghost" type="button">إغلاق</button>
+  <button id="continuePreflight" class="btn primary hidden" type="button">متابعة</button>
+ </div>
+</dialog>
+
+<script defer src="js/icons.js"></script>
+<script defer src="js/cv-engine.js"></script>
+<script defer src="js/document-restore.js"></script>
+<script defer src="js/cropper.js"></script>
+<script defer src="js/print-layout.js"></script>
+<script defer src="js/layout-export.js"></script>
+<script defer src="js/print-check.js"></script>
+<script defer src="js/optional-libraries.js"></script>
+<script defer src="js/storage.js"></script>
+<script defer src="js/demo.js"></script>
+<script defer src="js/app.js"></script>
+</body>
+</html>
